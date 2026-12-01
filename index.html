@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f9dff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lifeboard">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<title>Lifeboard</title>
+<style>
+/* VOICE: cerah, optimis, penuh harapan
+   IDEA: dunia langit fantasi, tiap cita-cita = pulau melayang
+   PICTURE: pulau 3D (rumah, kampus, balai kota) di atas awan & matahari
+   COLOUR+TYPE: putih + biru langit, aksen emas matahari; Plus Jakarta Sans
+   LAYOUT: kartu putih timbul, navigasi bawah, satu kolom untuk HP */
+:root{
+  --bg:#f2f7ff;--card:#fff;--ink:#0d1b3e;--mute:#5d6f93;--line:#e2ebfa;
+  --blue:#2563eb;--blue2:#4f9dff;--sky:#7cc4ff;--gold:#f7b500;--green:#16a34a;--red:#e5484d;
+  --sh:0 1px 0 #fff inset,0 14px 30px -14px rgba(37,99,235,.35),0 3px 8px -2px rgba(37,99,235,.10);
+  --r:20px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:15.5px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,Roboto,sans-serif}
+body{background:linear-gradient(180deg,#dcebff 0,#f2f7ff 340px,#f7faff 100%) fixed;padding-top:var(--safe-t);padding-bottom:calc(84px + var(--safe-b));min-height:100vh;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:12px 16px 28px}
+h1{font-size:26px;line-height:1.15;margin:4px 0 2px;letter-spacing:-.02em;font-weight:800}
+h2{font-size:17px;margin:26px 0 10px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+h3{margin:0;font-size:16px;font-weight:700;line-height:1.3}
+.sub{color:var(--mute);font-size:13.5px}
+.small{font-size:12.5px;color:var(--mute)}
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--sh);border:1px solid #edf3fd}
+.stack>*+*{margin-top:12px}
+.mt{margin-top:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1}
+.wrap{flex-wrap:wrap}
+a{color:var(--blue)}
+button{font:inherit;color:inherit;cursor:pointer}
+/* scene */
+.scene-card{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 20px 40px -18px rgba(37,99,235,.55);height:300px}
+.scene-card svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.scene-txt{position:absolute;left:18px;right:18px;top:14px;color:#fff;text-shadow:0 2px 10px rgba(20,60,140,.45)}
+.scene-txt h1{color:#fff;font-size:27px}
+.scene-txt .sub{color:#eef6ff}
+.bob{animation:bob 6s ease-in-out infinite}.bob2{animation:bob 7s ease-in-out -2s infinite}.bob3{animation:bob 5.5s ease-in-out -4s infinite}
+.drift{animation:drift 26s linear infinite}.drift2{animation:drift 34s linear -12s infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes drift{from{transform:translateX(-30px)}50%{transform:translateX(30px)}to{transform:translateX(-30px)}}
+@media (prefers-reduced-motion:reduce){.bob,.bob2,.bob3,.drift,.drift2{animation:none}}
+.glass{position:relative;margin:-46px 12px 0;z-index:2;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;padding:14px 16px;box-shadow:var(--sh);display:flex;gap:14px;align-items:center}
+.ring{--p:0;width:70px;height:70px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(from -90deg,#4f9dff,#2563eb calc(var(--p)*1%),#e3edfc 0);box-shadow:0 6px 14px -6px rgba(37,99,235,.6)}
+.ring::before{content:"";grid-area:1/1;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#eef5ff)}
+.ring b{grid-area:1/1;font-size:16px;z-index:1;color:var(--blue)}
+.big{font-size:28px;font-weight:800;color:var(--blue);letter-spacing:-.02em;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{padding:12px 10px;text-align:left}
+.stat svg{width:34px;height:34px;display:block;margin-bottom:6px;filter:drop-shadow(0 5px 6px rgba(37,99,235,.25))}
+.stat b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--mute);line-height:1.25;display:block}
+/* goal card */
+.goal{display:flex;gap:12px;align-items:center;cursor:pointer;position:relative;overflow:hidden}
+.goal .art{flex:none;width:92px;height:92px;border-radius:18px;background:linear-gradient(180deg,#bfe0ff,#eaf5ff);display:grid;place-items:center;box-shadow:inset 0 -6px 12px rgba(255,255,255,.7)}
+.goal .art svg{width:96px;height:96px;margin-top:4px}
+.bar{height:9px;background:#e6eefc;border-radius:9px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(13,27,62,.08)}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(180deg,#7cc0ff,#2563eb);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:#eef4ff;color:#3657a8;white-space:nowrap}
+.pill.gold{background:#fff5d6;color:#946b00}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #dbe6f8;background:#fff;color:var(--mute);padding:8px 14px;border-radius:99px;font-size:13.5px;font-weight:600;min-height:38px}
+.chip.on{background:linear-gradient(180deg,#5aa6ff,#2563eb);color:#fff;border-color:transparent;box-shadow:0 6px 14px -6px rgba(37,99,235,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+/* buttons 3D */
+.btn{border:0;border-radius:14px;padding:11px 16px;font-weight:700;color:#fff;min-height:44px;
+  background:linear-gradient(180deg,#5aa6ff,#2563eb);box-shadow:0 4px 0 #1b47b8,0 10px 18px -8px rgba(37,99,235,.7),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1b47b8,0 4px 8px -4px rgba(37,99,235,.6)}
+.btn.ghost{background:linear-gradient(180deg,#fff,#eef4ff);color:var(--blue);box-shadow:0 3px 0 #cddcf5,0 8px 14px -8px rgba(37,99,235,.35),inset 0 1px 0 #fff}
+.btn.red{background:linear-gradient(180deg,#fff,#fff1f1);color:var(--red);box-shadow:0 3px 0 #f3c9ca}
+.btn.sm{padding:8px 13px;font-size:13.5px;min-height:38px;border-radius:12px}
+.iconbtn{border:0;background:transparent;color:#8a9bbd;padding:8px;font-size:18px;line-height:1;min-width:36px;min-height:36px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#f6f9ff;border:1.5px solid #dbe6f8;border-radius:13px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue2);background:#fff;box-shadow:0 0 0 4px rgba(79,157,255,.15)}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin:12px 0 5px}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1}
+/* items */
+.item{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.check{flex:none;width:26px;height:26px;border-radius:9px;border:0;padding:0;display:grid;place-items:center;margin-top:1px;
+  background:linear-gradient(180deg,#fff,#e9f0fd);box-shadow:inset 0 0 0 2px #c7d7f3,0 2px 0 #d5e2f7}
+.check.on{background:linear-gradient(180deg,#5ee28c,#16a34a);box-shadow:0 2px 0 #0e7a35,0 6px 10px -4px rgba(22,163,74,.6),inset 0 1px 0 rgba(255,255,255,.5)}
+.check.on::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done .txt{color:#93a1bd;text-decoration:line-through}
+.st{flex:none;border:0;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:99px;min-width:66px;margin-top:1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.06)}
+.st0{background:linear-gradient(180deg,#fff1f1,#ffe0e0);color:#c0353a}
+.st1{background:linear-gradient(180deg,#fff8dc,#ffeaa6);color:#8a6200}
+.st2{background:linear-gradient(180deg,#e3fbe9,#bff2cf);color:#11793a}
+.note{font-size:13px;color:#4d5f85;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;white-space:pre-wrap}
+.note.open{-webkit-line-clamp:unset;display:block}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.why{background:linear-gradient(180deg,#f4f9ff,#eaf3ff);border-radius:16px;padding:12px 14px;font-size:14.5px;color:#22345e;white-space:pre-wrap;border:1px solid #dceafe}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:3px;border-radius:3px;background:linear-gradient(#a9d1ff,#dbeaff)}
+.tl .item{position:relative;border:0;padding:8px 0}
+.tl .item::before{content:"";position:absolute;left:-21px;top:13px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7cc0ff 45%,#2563eb);box-shadow:0 3px 6px rgba(37,99,235,.4)}
+.tl .item.done::before{background:radial-gradient(circle at 35% 30%,#fff,#6ee7a0 45%,#16a34a)}
+.log{border-left:3px solid #d6e6fd;padding:0 0 14px 14px;position:relative}
+.log::before{content:"";position:absolute;left:-8px;top:4px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd75e 45%,#f0a500)}
+.log p{margin:3px 0 0;white-space:pre-wrap}
+.empty{color:var(--mute);text-align:center;padding:22px 10px;font-size:14px}
+.ghero{position:relative;border-radius:26px;overflow:hidden;height:210px;box-shadow:0 18px 36px -18px rgba(37,99,235,.55)}
+.ghero svg{position:absolute;inset:0;width:100%;height:100%}
+.back{border:0;background:rgba(255,255,255,.85);color:var(--blue);padding:7px 13px;border-radius:99px;font-weight:700;font-size:13.5px;position:absolute;left:12px;top:12px;z-index:2;box-shadow:0 4px 10px -4px rgba(37,99,235,.4)}
+.editbtn{left:auto;right:12px}
+/* bank */
+.mat{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.mat .ico{flex:none;width:44px;height:44px}
+.mat.watched h3{color:#7f8fb0}
+.syncbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px rgba(22,163,74,.15)}
+.dot.off{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.18)}
+.dot.err{background:var(--red);box-shadow:0 0 0 4px rgba(229,72,77,.15)}
+.matbtn{border:0;background:#eef4ff;color:var(--blue);font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+/* nav */
+nav{position:fixed;left:10px;right:10px;bottom:calc(8px + var(--safe-b));max-width:620px;margin:0 auto;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #fff;border-radius:24px;box-shadow:0 12px 30px -10px rgba(37,99,235,.35);display:flex;justify-content:space-around;padding:6px;z-index:20}
+nav button{border:0;background:transparent;color:#8090b0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;padding:5px 6px;min-width:56px;border-radius:16px}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--blue);background:linear-gradient(180deg,#eef5ff,#dfecff)}
+.fab{position:fixed;right:18px;bottom:calc(92px + var(--safe-b));width:58px;height:58px;border-radius:20px;border:0;color:#fff;font-size:32px;font-weight:400;z-index:19;
+  background:radial-gradient(circle at 35% 25%,#9fd0ff,#3b82f6 55%,#1d4ed8);box-shadow:0 5px 0 #1b47b8,0 14px 24px -8px rgba(37,99,235,.7),inset 0 2px 0 rgba(255,255,255,.45)}
+#sheet{position:fixed;inset:0;z-index:50;display:none}
+#sheet.open{display:block}
+#sheet .bg{position:absolute;inset:0;background:rgba(13,27,62,.35);backdrop-filter:blur(2px)}
+#sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:8px 18px calc(18px + var(--safe-b));max-width:640px;margin:0 auto;animation:up .22s ease;box-shadow:0 -10px 40px rgba(13,27,62,.2)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:42px;height:5px;border-radius:9px;background:#d5e1f5;margin:4px auto 12px}
+#toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;z-index:60}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<!-- ======= 3D ART LIBRARY ======= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f93ff"/><stop offset=".55" stop-color="#8cc8ff"/><stop offset="1" stop-color="#e6f3ff"/></linearGradient>
+  <radialGradient id="gSun" cx=".38" cy=".33" r=".75"><stop offset="0" stop-color="#fffdf2"/><stop offset=".45" stop-color="#ffe476"/><stop offset="1" stop-color="#ffae1a"/></radialGradient>
+  <radialGradient id="gGlow"><stop offset="0" stop-color="#fff7cf" stop-opacity=".95"/><stop offset=".5" stop-color="#fff1a8" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gCloud" cx=".42" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f5f9ff"/><stop offset="1" stop-color="#c6daf6"/></radialGradient>
+  <linearGradient id="gGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af5a9"/><stop offset=".6" stop-color="#43c977"/><stop offset="1" stop-color="#21985a"/></linearGradient>
+  <linearGradient id="gCliff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c290"/><stop offset=".5" stop-color="#c08450"/><stop offset="1" stop-color="#744426"/></linearGradient>
+  <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dce7f8"/></linearGradient>
+  <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cbdaf2"/><stop offset="1" stop-color="#97afd8"/></linearGradient>
+  <linearGradient id="gRoof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fa0ff"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+  <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f5ff"/><stop offset=".45" stop-color="#67b7ff"/><stop offset="1" stop-color="#1e5fd4"/></linearGradient>
+  <radialGradient id="gLeaf" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b6f7bf"/><stop offset=".5" stop-color="#3cc476"/><stop offset="1" stop-color="#137a42"/></radialGradient>
+  <radialGradient id="gGold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6cc"/><stop offset=".5" stop-color="#ffcf3f"/><stop offset="1" stop-color="#d48a00"/></radialGradient>
+  <linearGradient id="gNavy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d64a8"/><stop offset="1" stop-color="#101d45"/></linearGradient>
+  <radialGradient id="gBall" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#8fc8ff"/><stop offset="1" stop-color="#1d4ed8"/></radialGradient>
+  <radialGradient id="gRose" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ff9db0"/><stop offset="1" stop-color="#e0355a"/></radialGradient>
+  <radialGradient id="gMint" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#7ef0c0"/><stop offset="1" stop-color="#0f9b6b"/></radialGradient>
+  <linearGradient id="gTower" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4ecff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient>
+  <linearGradient id="gTowerS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa8f7"/><stop offset="1" stop-color="#1e3fa8"/></linearGradient>
+  <filter id="fSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+
+  <symbol id="cloud" viewBox="0 0 120 64">
+    <ellipse cx="62" cy="56" rx="46" ry="5" fill="#7ea6e0" opacity=".25" filter="url(#fSoft)"/>
+    <circle cx="34" cy="38" r="17" fill="url(#gCloud)"/><circle cx="60" cy="27" r="24" fill="url(#gCloud)"/>
+    <circle cx="86" cy="36" r="18" fill="url(#gCloud)"/><rect x="28" y="34" width="68" height="20" rx="10" fill="url(#gCloud)"/>
+  </symbol>
+  <symbol id="sparkle" viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z" fill="#fff"/></symbol>
+  <symbol id="island" viewBox="0 0 200 200">
+    <ellipse cx="100" cy="194" rx="34" ry="4" fill="#3d6fc0" opacity=".18" filter="url(#fSoft)"/>
+    <path d="M28 127Q100 140 172 127Q164 150 142 163Q122 180 100 197Q78 180 60 163Q36 150 28 127Z" fill="url(#gCliff)"/>
+    <path d="M100 197Q122 180 142 163Q164 150 172 127Q152 137 128 139Q120 170 100 197Z" fill="#5a3418" opacity=".3"/>
+    <path d="M60 150Q74 157 70 172M92 160Q98 172 96 184M128 150Q122 160 126 170" stroke="#8b5631" stroke-width="2" fill="none" opacity=".45"/>
+    <ellipse cx="100" cy="126" rx="73" ry="17" fill="#1f8a50"/>
+    <ellipse cx="100" cy="124" rx="73" ry="16" fill="url(#gGrass)"/>
+    <ellipse cx="88" cy="119" rx="50" ry="7" fill="#fff" opacity=".3"/>
+  </symbol>
+  <symbol id="tree" viewBox="0 0 30 40"><rect x="13" y="20" width="4" height="18" rx="2" fill="#8a5530"/><circle cx="15" cy="15" r="12" fill="url(#gLeaf)"/><circle cx="11" cy="11" r="4" fill="#fff" opacity=".35"/></symbol>
+
+  <symbol id="isl-estate" viewBox="0 0 200 200">
+    <use href="#island" width="200" height="200"/>
+    <ellipse cx="104" cy="125" rx="46" ry="6" fill="#16713f" opacity=".35"/>
+    <polygon points="120,92 142,82 142,116 120,126" fill="url(#gSide)"/>
+    <rect x="64" y="92" width="56" height="34" fill="url(#gWall)"/>
+    <polygon points="60,92 122,92 146,80 84,80" fill="url(#gRoof)"/>
+    <polygon points="60,92 122,92 122,96 60,96" fill="#1e40af"/>
+    <polygon points="122,92 146,80 146,84 122,96" fill="#163594"/>
+    <rect x="70" y="101" width="22" height="14" rx="2" fill="url(#gGlass)"/>
+    <rect x="97" y="101" width="17" height="25" rx="2" fill="url(#gGlass)"/>
+    <path d="M72 103L80 103L72 111Z" fill="#fff" opacity=".7"/><path d="M99 103L105 103L99 112Z" fill="#fff" opacity=".6"/>
+    <polygon points="126,99 137,94 137,106 126,111" fill="url(#gGlass)" opacity=".85"/>
+    <use href="#tree" x="142" y="86" width="26" height="36"/><use href="#tree" x="36" y="94" width="20" height="28"/>
+    <circle cx="52" cy="60" r="12" fill="url(#gGold)"/><circle cx="52" cy="60" r="7.5" fill="none" stroke="#c27c00" stroke-width="1.6" opacity=".55"/>
+    <ellipse cx="48" cy="55" rx="4" ry="2.5" fill="#fff" opacity=".8"/>
+    <use href="#sparkle" x="150" y="50" width="13" height="13"/><use href="#sparkle" x="70" y="58" width="8" height="8"/>
+  </symbol>
+
+  <symbol id="isl-campus" viewBox="0 0 200 200">
+    <use href="#island" width="200" height="200"/>
+    <ellipse cx="102" cy="124" rx="40" ry="6" fill="#16713f" opacity=".35"/>
+    <rect x="70" y="110" width="56" height="14" fill="#2563eb"/><polygon points="70,110 126,110 134,105 78,105" fill="#7aa7ff"/><polygon points="126,110 134,105 134,119 126,124" fill="#173fae"/>
+    <rect x="70" y="113" width="56" height="2" fill="#fff" opacity=".45"/>
+    <rect x="74" y="96" width="50" height="14" fill="#f5b400"/><polygon points="74,96 124,96 131,91 81,91" fill="#ffe28a"/><polygon points="124,96 131,91 131,105 124,110" fill="#c78a00"/>
+    <rect x="74" y="99" width="50" height="2" fill="#fff" opacity=".5"/>
+    <rect x="78" y="83" width="44" height="13" fill="#17b67f"/><polygon points="78,83 122,83 128,78 84,78" fill="#86f2c8"/><polygon points="122,83 128,78 128,91 122,96" fill="#0e8a5f"/>
+    <path d="M86 66L86 77Q103 85 120 77L120 66Z" fill="url(#gNavy)"/>
+    <polygon points="103,47 141,59 103,71 65,59" fill="url(#gNavy)"/>
+    <polygon points="103,49 133,59 103,55 73,58" fill="#7d90c8" opacity=".45"/>
+    <circle cx="103" cy="59" r="2.6" fill="url(#gGold)"/>
+    <path d="M103 59L135 64L135 82" stroke="#f5b400" stroke-width="2.2" fill="none"/>
+    <ellipse cx="135" cy="85" rx="3.4" ry="5.5" fill="url(#gGold)"/>
+    <use href="#tree" x="140" y="88" width="24" height="34"/><use href="#tree" x="40" y="92" width="20" height="28"/>
+    <use href="#sparkle" x="56" y="44" width="12" height="12"/><use href="#sparkle" x="148" y="40" width="9" height="9"/>
+  </symbol>
+
+  <symbol id="isl-city" viewBox="0 0 200 200">
+    <use href="#island" width="200" height="200"/>
+    <ellipse cx="100" cy="124" rx="56" ry="6" fill="#16713f" opacity=".35"/>
+    <rect x="42" y="70" width="17" height="54" fill="url(#gTower)"/><polygon points="59,70 66,66 66,120 59,124" fill="url(#gTowerS)"/><polygon points="42,70 59,70 66,66 49,66" fill="#e8f5ff"/>
+    <g fill="#fff" opacity=".45"><rect x="45" y="76" width="11" height="2"/><rect x="45" y="84" width="11" height="2"/><rect x="45" y="92" width="11" height="2"/><rect x="45" y="100" width="11" height="2"/><rect x="45" y="108" width="11" height="2"/></g>
+    <rect x="137" y="56" width="19" height="68" fill="url(#gTower)"/><polygon points="156,56 164,52 164,120 156,124" fill="url(#gTowerS)"/><polygon points="137,56 156,56 164,52 145,52" fill="#e8f5ff"/>
+    <g fill="#fff" opacity=".45"><rect x="140" y="62" width="13" height="2"/><rect x="140" y="71" width="13" height="2"/><rect x="140" y="80" width="13" height="2"/><rect x="140" y="89" width="13" height="2"/><rect x="140" y="98" width="13" height="2"/><rect x="140" y="107" width="13" height="2"/></g>
+    <rect x="64" y="119" width="74" height="6" rx="1" fill="#d4e0f4"/>
+    <rect x="68" y="100" width="66" height="20" fill="url(#gWall)"/>
+    <g fill="#fff" stroke="#c9d8f0" stroke-width=".8"><rect x="73" y="102" width="5" height="17"/><rect x="84" y="102" width="5" height="17"/><rect x="95" y="102" width="5" height="17"/><rect x="106" y="102" width="5" height="17"/><rect x="117" y="102" width="5" height="17"/><rect x="126" y="102" width="5" height="17"/></g>
+    <polygon points="64,100 138,100 101,87" fill="url(#gWall)" stroke="#c9d8f0" stroke-width="1"/>
+    <rect x="88" y="78" width="26" height="9" fill="url(#gWall)"/>
+    <path d="M86 79A15 15 0 0 1 116 79Z" fill="url(#gBall)"/>
+    <ellipse cx="95" cy="70" rx="4" ry="3" fill="#fff" opacity=".7"/>
+    <line x1="101" y1="64" x2="101" y2="48" stroke="#64748b" stroke-width="1.6"/>
+    <rect x="101" y="48" width="13" height="4" fill="#ef3b3b"/><rect x="101" y="52" width="13" height="4" fill="#fff"/>
+    <use href="#sparkle" x="30" y="48" width="12" height="12"/><use href="#sparkle" x="170" y="40" width="9" height="9"/>
+  </symbol>
+
+  <symbol id="isl-star" viewBox="0 0 200 200">
+    <use href="#island" width="200" height="200"/>
+    <ellipse cx="100" cy="124" rx="26" ry="5" fill="#16713f" opacity=".35"/>
+    <polygon points="100,44 108.8,65.9 132.3,67.5 114.3,82.6 120,105.5 100,93 80,105.5 85.7,82.6 67.7,67.5 91.2,65.9" fill="url(#gGold)" stroke="#e3a100" stroke-width="1.2"/>
+    <polygon points="100,50 106,66 94,66" fill="#fff" opacity=".55"/>
+    <use href="#tree" x="136" y="88" width="24" height="34"/><use href="#tree" x="44" y="92" width="20" height="28"/>
+    <use href="#sparkle" x="58" y="40" width="12" height="12"/><use href="#sparkle" x="142" y="36" width="10" height="10"/>
+  </symbol>
+</defs>
+</svg>
+
+<main id="view"></main>
+<button class="fab" id="fab" aria-label="Tambah">+</button>
+<nav id="nav"></nav>
+<div id="sheet"><div class="bg" onclick="closeSheet()"></div><div class="panel" id="panel"></div></div>
+<div id="toast"></div>
+
+<script>
+{
+/* ============ KONSTANTA ============ */
+const KEY = 'lifeboard.v2';
+const DEFAULT_SHEET = 'https://docs.google.com/spreadsheets/d/1UGDJFlv19vHlxdmI9cJxO_UxnSy2FYHnDIVw6C6iRd0/edit';
+const ARTS = {estate:'Rumah / properti', campus:'Kampus / ilmu', city:'Kota / pemerintahan', star:'Bintang (umum)'};
+const STATUS = ['Aktif','Jeda','Tercapai'];
+const LISTS = {
+  outcomes:  {label:'Yang ingin dicapai', one:'pencapaian', states:['Belum','Tercapai'], note:'Catatan'},
+  milestones:{label:'Tahapan besar', one:'tahapan', states:['Belum','Tercapai'], date:'Waktu (tahun / fase)', dateType:'text', note:'Penjelasan'},
+  skills:    {label:'Ilmu yang dipelajari', one:'ilmu', states:['Belum','Belajar','Kuasai'], note:'Penjelasan / sub-materi'},
+  actions:   {label:'Yang harus dilakukan', one:'aksi', states:['Belum','Selesai'], date:'Deadline', dateType:'date', note:'Catatan'},
+  follows:   {label:'Yang harus diikuti', one:'kegiatan', states:['Rencana','Ikut','Selesai'], note:'Catatan'}
+};
+const TABS_G = [['sum','Ringkasan'],['skills','Ilmu'],['actions','Lakukan'],['follows','Ikuti'],['logs','Eksekusi'],['mat','Materi']];
+
+const uid = () => Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const daysTo = d => d ? Math.ceil((new Date(d+'T00:00:00') - new Date(today()+'T00:00:00')) / 864e5) : null;
+const fmtDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d||'') ? new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : (d||'');
+const isUrl = u => /^https?:\/\//i.test(u||'');
+
+/* ============ ISI AWAL ============ */
+function L(arr){ return arr.map(x => { const [text,note='',date='',state=0] = Array.isArray(x)?x:[x]; return {id:uid(),text,note,date,state,doneAt:''}; }); }
+function seed(){
+  const stay = {id:uid(), title:'Mendirikan Agensi Properti "Stayvestor Estate"', short:'Stayvestor', role:'Founder & CEO agensi properti', art:'estate', keys:'stayvestor', target:'2033', status:'Aktif',
+    why:'Punya agensi properti sendiri yang jadi mesin modal. Dari sini rumah, mobil, dan modal untuk cita-cita berikutnya dibangun, tunai tanpa riba.',
+    outcomes:L(['Rumah sendiri di Bintaro/BSD, dibeli tunai','Mobil sendiri, dibeli tunai','Agensi berbadan hukum dengan tim marketing sendiri','Penghasilan pasif dari properti sewaan','Stayvestor dikenal sebagai agensi tepercaya di Bogor']),
+    milestones:L([['Closing transaksi pertama & portofolio awal','','2027'],['Legalitas usaha (NIB lewat OSS) & tim inti','','2028'],['Basecamp/kantor sendiri & 10+ listing aktif','','2029'],['Buka wilayah kedua','','2031'],['Rumah & mobil tunai sebelum umur 27','','2033']]),
+    skills:L([
+      ['Digital marketing','Funnel pemasaran, Meta Ads & TikTok Ads, SEO website, retargeting, membaca angka (CTR, biaya per leads, konversi).'],
+      ['Public speaking','Presentasi ke klien & investor, bicara di depan kamera, storytelling, menjawab keberatan dengan tenang.'],
+      ['Editing konten video','CapCut/VN/Premiere: hook 3 detik pertama, B-roll properti, subtitle, ritme potongan, color grading dasar.'],
+      ['Copywriting','Caption, judul listing, naskah video; formula AIDA & PAS.'],
+      ['Foto & video properti','Komposisi ruangan, cahaya alami, lensa lebar, video walkthrough rumah.'],
+      ['Negosiasi & closing','Menggali kebutuhan pembeli, mengelola keberatan, teknik closing, follow-up yang rapi.'],
+      ['Hukum & legalitas properti','SHM, HGB, AJB, PPJB, PBG (pengganti IMB), PBB, BPHTB, pajak penjual, cek sertifikat di BPN.'],
+      ['Valuasi & analisis investasi properti','Harga pasar per m², yield sewa, arus kas, nilai lokasi & akses.'],
+      ['Manajemen keuangan usaha','Arus kas, pisah rekening usaha & pribadi, laporan laba rugi sederhana, pajak usaha.'],
+      ['Leadership & rekrutmen tim','Merekrut & melatih agen, sistem komisi, SOP kerja.'],
+      ['CRM & pengelolaan prospek','Database leads, pipeline penjualan, jadwal follow-up.']]),
+    actions:L(['Kumpulkan database 50 pemilik/listing properti di sekitar Dramaga','Posting konten edukasi properti 3x seminggu','Closing transaksi pertama','Urus NIB lewat OSS','Bikin SOP listing & skema komisi','Riset harga pasar per m² di Bogor tiap 6 bulan']),
+    follows:L([['Sertifikasi kompetensi agen/broker properti (BNSP)','Penting untuk kredibilitas agen profesional'],'Asosiasi broker properti (mis. AREBI)','Pameran & seminar properti (mis. REI Expo)','Kelas digital marketing & iklan berbayar','Komunitas content creator & agen properti']),
+    logs:[]};
+  const ipb = {id:uid(), title:'Menjadi Lulusan Ilmu Ekonomi IPB', short:'IE IPB', role:'Sarjana Ekonomi (S.E.)', art:'campus', keys:'ipb, ie ipb, kuliah', target:'2028', status:'Aktif',
+    why:'Fondasi berpikir sebagai ekonom: untuk bisnis, untuk kebijakan, dan untuk membanggakan orang tua.',
+    outcomes:L(['Gelar S.E. tepat waktu (4 tahun)','IPK tinggi (tulis targetmu di sini)','Skripsi yang layak jadi publikasi','Jaringan dosen & alumni yang kuat','Pengalaman organisasi & magang']),
+    milestones:L([['Selesai semester 5','Ekonomi Publik, Industri, Moneter, Ketenagakerjaan','2026'],['Magang di Mataram','Des 2026 – Jan 2027','2027'],['Topik skripsi & dosen pembimbing','','2027'],['Sidang skripsi','','2028'],['Wisuda S.E.','','2028']]),
+    skills:L([
+      ['Teori Ekonomi Mikro','Perilaku konsumen & produsen, struktur pasar, teori permainan, kegagalan pasar.',,1],
+      ['Teori Ekonomi Makro','PDB, inflasi, pengangguran, IS-LM, AD-AS, pertumbuhan ekonomi.',,1],
+      ['Matematika Ekonomi','Kalkulus, optimisasi dengan kendala (Lagrange), matriks, persamaan diferensial.',,1],
+      ['Statistika','Peluang, distribusi, uji hipotesis, regresi dasar.',,1],
+      ['Ekonometrika','OLS & asumsi klasik, data panel (FE/RE, first difference), time series (ARIMA, VAR/VECM).',,1],
+      ['Ekonomi Regional','Teori lokasi, ketimpangan wilayah, Location Quotient, shift-share, pembangunan daerah.'],
+      ['Perdagangan Internasional','Keunggulan komparatif, tarif & hambatan non-tarif, neraca pembayaran, daya saing ekspor.',,1],
+      ['Ekonomi Moneter','Uang & perbankan, kebijakan Bank Indonesia, transmisi moneter, inflation targeting.',,1],
+      ['Ekonomi Publik','Barang publik, eksternalitas, pajak, analisis cost-benefit.',,1],
+      ['Ekonomi Industri','Structure-Conduct-Performance, konsentrasi pasar (CR4, HHI), persaingan usaha.',,1],
+      ['Ekonomi Ketenagakerjaan','Pasar tenaga kerja, struktur upah, human capital.',,1],
+      ['Ekonomi Pembangunan','Kemiskinan, ketimpangan, IPM, strategi pembangunan.'],
+      ['Metodologi penelitian & penulisan ilmiah','Merumuskan masalah, tinjauan pustaka, sitasi dengan Mendeley/Zotero.'],
+      ['Software olah data','Stata, EViews, R/Python, Excel lanjutan.',,1]]),
+    actions:L(['Jaga IPK tiap semester','Kumpulkan 30 jurnal acuan untuk skripsi','Tentukan topik & calon dosen pembimbing','Susun proposal Bab 1–3','Ikut minimal 1 lomba karya tulis / paper']),
+    follows:L([['Himpunan profesi (Hipotesa)','Wakil ketua, kepengurusan sampai akhir Nov 2026','',1],'Lomba karya tulis & olimpiade ekonomi','Asisten praktikum / asisten dosen','Magang di instansi (BI, Kemenkeu, BPS, Bappeda)','Seminar & konferensi ekonomi','Organisasi eksternal (mis. Youth Ranger Indonesia)']),
+    logs:[]};
+  const wako = {id:uid(), title:'Menjadi Walikota Mataram', short:'Walikota', role:'Kepala daerah Kota Mataram', art:'city', keys:'walikota, mataram', target:'', status:'Aktif',
+    why:'Membangun kampung halaman: Mataram yang tertata, sejahtera, dan jadi kebanggaan Lombok.',
+    outcomes:L(['Mataram tertata, minim banjir & kawasan kumuh','Ekonomi lokal, UMKM & pariwisata kuat','Pelayanan publik cepat & digital','Nama baik untuk keluarga & Lombok']),
+    milestones:L([
+      ['Lulus S.E. & aktif organisasi','Mulai kenal isu-isu Kota Mataram','Sekarang–2028'],
+      ['Karier/bisnis mapan & dikenal di Mataram','Aktif di organisasi kepemudaan & masyarakat; opsional S2 perencanaan wilayah atau kebijakan publik','2028–2031'],
+      ['Bangun basis dukungan & kendaraan politik','Lewat partai politik atau jalur perseorangan (butuh syarat dukungan KTP warga)','Fase berikutnya'],
+      ['Mendaftar sebagai calon walikota','Syarat usia minimal 25 tahun saat penetapan pasangan calon (UU 10/2016 jo. Putusan MK 70/PUU-XXII/2024). Pilkada berikutnya: menurut Putusan MK 135/PUU-XXII/2024, pemilu daerah digelar 2–2,5 tahun setelah pemilu nasional 2029, tapi jadwal pastinya menunggu revisi UU. Cek lagi aturan terbaru.','Pencalonan']]),
+    skills:L([
+      ['Perencanaan tata ruang (RTRW & RDTR)','RTRW = rencana tata ruang wilayah kota (jangka 20 tahun). RDTR = rencana detail per kawasan + peraturan zonasi. Dasarnya UU 26/2007 tentang Penataan Ruang.'],
+      ['Zonasi & perizinan bangunan','Peraturan zonasi, KKPR (kesesuaian ruang), PBG pengganti IMB, KDB/KLB (batas luas & tinggi bangunan), garis sempadan.'],
+      ['Transportasi & mobilitas kota','Angkutan umum, manajemen lalu lintas, parkir, trotoar & pejalan kaki, Transit Oriented Development.'],
+      ['Infrastruktur dasar kota','Air minum (PDAM), sanitasi & air limbah, drainase & pengendalian banjir, persampahan (TPA, bank sampah, 3R).'],
+      ['Perumahan & permukiman kumuh','Penataan kawasan kumuh, rumah layak huni, perumahan untuk masyarakat berpenghasilan rendah.'],
+      ['Ruang terbuka hijau & lingkungan','RTH minimal 30% luas kota (20% publik, 10% privat), taman kota, pantai, kualitas udara & air.'],
+      ['Mitigasi bencana & ketahanan kota','Lombok rawan gempa (2018): bangunan tahan gempa, jalur evakuasi, rencana kontinjensi, peran BPBD.'],
+      ['Ekonomi lokal & pariwisata','UMKM, pasar tradisional, iklim investasi, pariwisata kota & budaya Sasak, ekonomi kreatif.'],
+      ['Keuangan daerah (APBD)','Pendapatan Asli Daerah, dana transfer (DAU, DAK, DBH), belanja, pembiayaan, audit BPK.'],
+      ['Pemerintahan daerah & hukum','UU 23/2014 tentang Pemerintahan Daerah, peran DPRD, Perda, perangkat daerah (OPD), Bappeda, RPJPD/RPJMD.'],
+      ['Pelayanan publik & smart city','Mal pelayanan publik, digitalisasi layanan, satu data kota, kanal pengaduan warga.'],
+      ['Sosial: pendidikan, kesehatan, kemiskinan','IPM, stunting, puskesmas, sekolah, bantuan sosial tepat sasaran.'],
+      ['Politik & kampanye','Partai politik vs jalur perseorangan, membangun tim, survei elektabilitas, komunikasi politik, aturan KPU & Bawaslu.'],
+      ['Kepemimpinan & komunikasi publik','Memimpin birokrasi, bekerja sama dengan DPRD, berbicara ke media & warga.']]),
+    actions:L(['Baca RTRW & RPJMD Kota Mataram (dokumen resmi Pemkot)','Kenali 6 kecamatan Mataram & isu tiap wilayah (Ampenan, Cakranegara, Mataram, Sandubaya, Sekarbela, Selaparang)','Magang/kerja di Pemkot atau Bappeda Mataram','Bangun personal brand & reputasi (Stayvestor jadi bukti kemampuan)','Aktif kegiatan sosial di Mataram','Bangun jaringan dengan tokoh masyarakat, tokoh agama & pemuda']),
+    follows:L(['Organisasi kepemudaan (KNPI, Karang Taruna)','Organisasi mahasiswa daerah (HIMAGIS)','Pelatihan kepemimpinan / sekolah politik','Musrenbang Kota Mataram (ikut mengamati)',['Partai politik','Saat waktunya tepat'],['S2 perencanaan wilayah / kebijakan publik','Opsional']]),
+    logs:[]};
+  return {v:2, settings:{name:'Damar', bigLabel:'Umur 27', bigDate:'2033-06-05', sheet:DEFAULT_SHEET}, goals:[stay,ipb,wako], watched:{}, bank:{rows:[],at:''}};
+}
+
+let S, memoryOnly=false;
+function load(){
+  let fresh=false; try { const raw = localStorage.getItem(KEY); if(raw) S = JSON.parse(raw); else { S = seed(); fresh=true; } } catch(e){ memoryOnly=true; S=seed(); }
+  S.settings ||= {}; S.goals ||= []; S.watched ||= {}; S.bank ||= {rows:[],at:''};
+  if(S.settings.sheet===undefined) S.settings.sheet = DEFAULT_SHEET;
+  if(fresh) save();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ memoryOnly=true; } }
+const goalById = id => S.goals.find(g => g.id === id);
+
+function prog(g){
+  let tot=0, sc=0;
+  for(const k of ['milestones','skills','actions','follows']) for(const it of g[k]){ const n=LISTS[k].states.length-1; tot++; sc+=it.state/n; }
+  return tot ? Math.round(sc/tot*100) : 0;
+}
+
+/* ============ BANK (Google Sheets) ============ */
+function csvUrl(u){
+  u = (u||'').trim(); if(!u) return '';
+  if(/\/d\/e\//.test(u)) return u.replace(/\/pub(html)?(\?.*)?$/,'/pub?output=csv').replace(/\/(edit|view).*$/,'/pub?output=csv');
+  const m = u.match(/\/spreadsheets\/d\/([\w-]+)/); if(m) return `https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv`;
+  return u;
+}
+function parseCSV(t){
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<t.length;i++){ const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){row.push(f);f='';} else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; } else f+=c; }
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>r.some(x=>x.trim()!==''));
+}
+let syncState = 'idle';
+async function syncBank(manual){
+  const url = csvUrl(S.settings.sheet); if(!url){ if(manual) toast('Isi link spreadsheet dulu di tab Lainnya'); return; }
+  syncState='busy'; if(R.tab==='bank') render();
+  try{
+    const res = await fetch(url, {cache:'no-store'});
+    if(!res.ok) throw new Error(res.status);
+    const txt = await res.text();
+    if(/^\s*</.test(txt)) throw new Error('bukan csv');
+    const rows = parseCSV(txt); const head = rows.shift().map(h=>h.trim().toLowerCase());
+    const col = n => head.findIndex(h=>h.startsWith(n));
+    const ix = {judul:col('judul'),link:col('link'),jenis:col('jenis'),cita:col('cita'),ilmu:col('ilmu'),cat:col('catatan')};
+    if(ix.judul<0||ix.link<0) throw new Error('kolom');
+    S.bank = {at:new Date().toISOString(), rows: rows.map(r=>({judul:(r[ix.judul]||'').trim(),link:(r[ix.link]||'').trim(),jenis:(r[ix.jenis]||'').trim(),cita:(r[ix.cita]||'').trim(),ilmu:(r[ix.ilmu]||'').trim(),cat:(r[ix.cat]||'').trim()})).filter(r=>r.judul||r.link)};
+    syncState='ok'; save(); if(manual) toast(`${S.bank.rows.length} materi tersinkron`);
+  }catch(e){ syncState='err'; if(manual) toast('Gagal sinkron. Cek akses link spreadsheet'); }
+  render();
+}
+const matKey = r => r.link || r.judul;
+const rowGoal = r => { const c=r.cita.toLowerCase(); if(!c) return null; return S.goals.find(g => (g.keys||g.title).toLowerCase().split(',').map(s=>s.trim()).filter(Boolean).some(k=>c.includes(k)||k.includes(c))) || null; };
+const matsFor = (g, skill) => S.bank.rows.filter(r => rowGoal(r)===g && (!skill || (r.ilmu && (r.ilmu.toLowerCase().includes(skill.toLowerCase())||skill.toLowerCase().includes(r.ilmu.toLowerCase())))));
+const shortName = g => g.short || (g.title.length>22 ? g.title.slice(0,20)+'…' : g.title);
+const ytSearch = q => 'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+
+/* ============ ROUTER ============ */
+let R = {tab:'home'};
+function go(r, push=true){ R=r; if(push) history.pushState(r,''); render(); window.scrollTo(0,0); }
+window.addEventListener('popstate', e => { if(document.getElementById('sheet').classList.contains('open')){ closeSheet(); history.pushState(R,''); return; } R = e.state||{tab:'home'}; render(); });
+
+const ICONS = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  goals:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  skills:'<path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/><path d="M9 8h6"/>',
+  bank:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+};
+const TABS = [['home','Beranda'],['goals','Cita-cita'],['skills','Ilmu'],['bank','Materi'],['more','Lainnya']];
+
+function render(){
+  const tab = R.tab==='goal' ? 'goals' : R.tab;
+  document.getElementById('nav').innerHTML = TABS.map(([k,l]) =>
+    `<button class="${tab===k?'on':''}" data-go="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${l}</button>`).join('');
+  const fab = document.getElementById('fab');
+  fab.style.display = ['home','goals','bank'].includes(R.tab) ? '' : 'none';
+  fab.onclick = R.tab==='bank' ? openSheetLink : () => goalForm();
+  document.getElementById('view').innerHTML = ({home:vHome,goals:vGoals,goal:vGoal,skills:vSkills,bank:vBank,more:vMore}[R.tab]||vHome)();
+  if(R.tab==='bank') bindBankSearch();
+}
+document.getElementById('nav').addEventListener('click', e => { const b=e.target.closest('[data-go]'); if(b) go({tab:b.dataset.go}); });
+
+/* ============ GAMBAR ============ */
+const isl = (art, cls='') => `<svg viewBox="0 0 200 200" class="${cls}"><use href="#isl-${ARTS[art]?art:'star'}"/></svg>`;
+const orb = g => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="url(#${g})"/><ellipse cx="14" cy="13" rx="6" ry="4" fill="#fff" opacity=".75"/></svg>`;
+function scene(goals){
+  const arts = goals.slice(0,3).map(g=>g.art);
+  const pos = [[6,128,118,'bob'],[128,96,140,'bob2'],[262,134,120,'bob3']];
+  return `<svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="300" fill="url(#gSky)"/>
+    <g fill="none" stroke-width="7" opacity=".32"><path d="M20 300A180 180 0 0 1 380 300" stroke="#ff8f8f"/><path d="M27 300A173 173 0 0 1 373 300" stroke="#ffc46b"/><path d="M34 300A166 166 0 0 1 366 300" stroke="#fff27a"/><path d="M41 300A159 159 0 0 1 359 300" stroke="#8ff0a4"/><path d="M48 300A152 152 0 0 1 352 300" stroke="#8fd0ff"/></g>
+    <circle cx="352" cy="104" r="50" fill="url(#gGlow)"/><circle cx="352" cy="104" r="20" fill="url(#gSun)"/>
+    <g class="drift"><use href="#cloud" x="210" y="70" width="96" height="52"/></g>
+    <g class="drift2"><use href="#cloud" x="-10" y="92" width="80" height="44"/></g>
+    ${arts.map((a,i)=>`<g class="${pos[i][3]}"><use href="#isl-${a}" x="${pos[i][0]}" y="${pos[i][1]}" width="${pos[i][2]}" height="${pos[i][2]}"/></g>`).join('')}
+    <g class="drift"><use href="#cloud" x="150" y="236" width="140" height="74"/></g>
+    <use href="#cloud" x="-30" y="246" width="130" height="70"/><use href="#cloud" x="300" y="250" width="130" height="70"/>
+    <use href="#sparkle" x="120" y="80" width="12" height="12"/><use href="#sparkle" x="250" y="60" width="9" height="9"/><use href="#sparkle" x="40" y="70" width="8" height="8"/>
+  </svg>`;
+}
+
+/* ============ TAMPILAN ============ */
+function goalCard(g){
+  const p = prog(g);
+  return `<div class="card goal" data-goal="${g.id}">
+    <div class="art">${isl(g.art)}</div>
+    <div class="grow">
+      <h3>${esc(g.title)}</h3>
+      <div class="small">${esc(g.role||'')}</div>
+      <div class="row mt" style="margin-top:8px"><div class="bar grow"><i style="width:${p}%"></i></div><b style="color:var(--blue);font-size:14px">${p}%</b></div>
+      <div class="meta">${g.target?`<span class="pill gold">Target ${esc(g.target)}</span>`:''}${g.status!=='Aktif'?`<span class="pill">${g.status}</span>`:''}<span class="pill">${g.skills.length} ilmu</span></div>
+    </div></div>`;
+}
+document.addEventListener('click', e => { const c=e.target.closest('[data-goal]'); if(c) go({tab:'goal',id:c.dataset.goal,sub:'sum'}); });
+
+function vHome(){
+  const act = S.goals.filter(g=>g.status==='Aktif');
+  const avg = act.length ? Math.round(act.reduce((a,g)=>a+prog(g),0)/act.length) : 0;
+  const skills = S.goals.flatMap(g=>g.skills.map(s=>({s,g})));
+  const learning = skills.filter(x=>x.s.state===1);
+  const week = new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  const doneWeek = S.goals.flatMap(g=>[...g.actions,...g.milestones,...g.follows,...g.skills]).filter(i=>i.doneAt && i.doneAt>=week).length;
+  const next = act.flatMap(g=>g.actions.filter(a=>!a.state).map(it=>({it,g}))).map((x,i,a)=>({...x,rk:a.slice(0,i).filter(y=>y.g===x.g).length})).sort((a,b)=>(a.it.date||'9999').localeCompare(b.it.date||'9999')||a.rk-b.rk).slice(0,6);
+  const logs = S.goals.flatMap(g=>g.logs.map(l=>({l,g}))).sort((a,b)=>b.l.date.localeCompare(a.l.date)).slice(0,3);
+  const big = daysTo(S.settings.bigDate);
+  const h = new Date().getHours(), salam = h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';
+  return `
+  <div class="scene-card">${scene(act.length?act:S.goals)}
+    <div class="scene-txt"><div class="sub">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+    <h1>${salam}${S.settings.name?', '+esc(S.settings.name):''}</h1></div></div>
+  <div class="glass">
+    <div class="ring" style="--p:${avg}"><b>${avg}%</b></div>
+    <div class="grow"><div class="small">Rata-rata progres cita-cita</div>
+      ${S.settings.bigDate && big!==null ? `<div class="big" style="margin-top:4px">${big.toLocaleString('id-ID')} <span class="small" style="font-weight:600">hari menuju ${esc(S.settings.bigLabel||'target besar')}</span></div>`:''}</div>
+  </div>
+  ${memoryOnly?'<div class="card small mt">Penyimpanan browser tidak aktif di sini. Pasang sebagai aplikasi supaya data tersimpan.</div>':''}
+  <div class="stats mt">
+    <div class="card stat">${orb('gBall')}<b>${act.length}</b><span>Cita-cita aktif</span></div>
+    <div class="card stat">${orb('gMint')}<b>${doneWeek}</b><span>Beres 7 hari ini</span></div>
+    <div class="card stat">${orb('gGold')}<b>${skills.filter(x=>x.s.state===2).length}/${skills.length}</b><span>Ilmu dikuasai</span></div>
+  </div>
+  <h2>Langkah berikutnya</h2>
+  <div class="card" style="padding:2px 14px">${next.length ? next.map(x=>itemRow(x.g,'actions',x.it,true)).join('') : '<div class="empty">Semua aksi beres. Tambah aksi baru di tiap cita-cita.</div>'}</div>
+  ${learning.length?`<h2>Sedang dipelajari</h2><div class="chips" style="flex-wrap:wrap">${learning.slice(0,12).map(x=>`<span class="pill" style="padding:6px 11px;font-size:12.5px">${esc(x.s.text)}</span>`).join('')}</div>`:''}
+  <h2>Cita-cita</h2>
+  <div class="stack">${S.goals.length ? S.goals.map(goalCard).join('') : '<div class="empty">Belum ada cita-cita. Tekan + untuk mulai.</div>'}</div>
+  ${logs.length?`<h2>Eksekusi terakhir</h2><div class="card">${logs.map(({l,g})=>`<div class="log"><div class="small">${fmtDate(l.date)} · <b style="color:var(--blue)">${esc(g.title)}</b></div><p>${esc(l.text)}</p></div>`).join('')}</div>`:''}`;
+}
+
+function vGoals(){
+  return `<h1>Cita-cita hidup</h1><div class="sub">Profesi dan peran yang ingin kamu capai, plus semua jalan menuju ke sana</div>
+  <div class="stack mt">${S.goals.length?S.goals.map(goalCard).join(''):'<div class="empty">Belum ada cita-cita.</div>'}</div>`;
+}
+
+function itemRow(g, key, it, showGoal){
+  const cfg = LISTS[key], n = cfg.states.length;
+  const ctl = n===2 ? `<button class="check ${it.state?'on':''}" onclick="cycle('${g.id}','${key}','${it.id}')" aria-label="tandai"></button>`
+                    : `<button class="st st${it.state}" onclick="cycle('${g.id}','${key}','${it.id}')">${cfg.states[it.state]}</button>`;
+  const d = cfg.dateType==='date' && it.date ? daysTo(it.date) : null;
+  const dateTxt = it.date ? (d!==null && d<0 && !it.state ? `<span class="pill" style="background:#ffe9e9;color:#c0353a">${fmtDate(it.date)}</span>` : `<span class="pill">${esc(fmtDate(it.date))}</span>`) : '';
+  let extra = '';
+  if(key==='skills' && !showGoal){
+    const m = matsFor(g, it.text).length;
+    extra = `${m?`<button class="matbtn" onclick="go({tab:'bank',goal:'${g.id}',skill:${esc(JSON.stringify(it.text))}})">▶ ${m} materi</button>`:''}<a class="matbtn" style="text-decoration:none" href="${ytSearch(it.text)}" target="_blank" rel="noopener">Cari video</a>`;
+  }
+  return `<div class="item ${n===2&&it.state?'done':''}">${ctl}
+    <div class="grow"><div class="txt" style="font-weight:600">${esc(it.text)}</div>
+      ${it.note?`<div class="note" onclick="this.classList.toggle('open')">${esc(it.note)}</div>`:''}
+      ${(showGoal||dateTxt||extra)?`<div class="meta">${showGoal?`<span class="pill">${esc(shortName(g))}</span>`:''}${dateTxt}${extra}</div>`:''}
+    </div>
+    ${showGoal?'':`<button class="iconbtn" onclick="itemForm('${g.id}','${key}','${it.id}')">⋯</button>`}
+  </div>`;
+}
+
+function listBlock(g, key, timeline){
+  const cfg = LISTS[key];
+  const items = key==='actions' ? [...g[key]].sort((a,b)=>(a.state-b.state)||(a.date||'9999').localeCompare(b.date||'9999')) : g[key];
+  return `<div class="addrow"><input id="add-${key}" placeholder="Tambah ${cfg.one}…" onkeydown="if(event.key==='Enter')addItem('${g.id}','${key}')"><button class="btn sm" onclick="addItem('${g.id}','${key}')">Tambah</button></div>
+    <div class="card mt ${timeline?'tl':''}" style="padding:4px 14px 4px ${timeline?'34px':'14px'}">${items.length?items.map(it=>itemRow(g,key,it,false)).join(''):`<div class="empty">Belum ada ${cfg.one}.</div>`}</div>`;
+}
+
+function vGoal(){
+  const g = goalById(R.id); if(!g){ R={tab:'goals'}; return vGoals(); }
+  const sub = R.sub||'sum', p = prog(g);
+  const mats = matsFor(g);
+  const cnt = {skills:g.skills.length,actions:g.actions.length,follows:g.follows.length,logs:g.logs.length,mat:mats.length};
+  let body='';
+  if(sub==='sum'){
+    body = `${g.why?`<div class="why"><span class="small" style="font-weight:700">Kenapa ini penting</span><br>${esc(g.why)}</div>`:''}
+      <h2>Yang ingin dicapai</h2>${listBlock(g,'outcomes')}
+      <h2>Tahapan besar</h2>${listBlock(g,'milestones',true)}`;
+  } else if(sub==='logs'){
+    const logs=[...g.logs].sort((a,b)=>b.date.localeCompare(a.date));
+    body = `<textarea id="newLog" placeholder="Apa yang sudah kamu kerjakan untuk cita-cita ini? Hasilnya? Kendalanya?"></textarea>
+      <div class="row mt"><input id="newLogDate" type="date" value="${today()}" style="max-width:170px"><button class="btn sm" onclick="addLog('${g.id}')">Catat eksekusi</button></div>
+      <div class="card mt">${logs.length?logs.map(l=>`<div class="log"><div class="row between"><span class="small">${fmtDate(l.date)}</span><button class="iconbtn" style="font-size:14px" onclick="delLog('${g.id}','${l.id}')">✕</button></div><p>${esc(l.text)}</p></div>`).join(''):'<div class="empty">Belum ada catatan eksekusi.</div>'}</div>`;
+  } else if(sub==='mat'){
+    body = `<div class="row wrap"><button class="btn sm" onclick="openSheetLink()">+ Tambah di spreadsheet</button><button class="btn ghost sm" onclick="syncBank(true)">Sinkron</button></div>
+      <div class="small mt">Isi kolom "Cita-cita" di spreadsheet dengan salah satu kata kunci: <b>${esc(g.keys||g.title)}</b></div>
+      <div class="stack mt">${mats.length?mats.map(matCard).join(''):'<div class="empty">Belum ada materi untuk cita-cita ini.</div>'}</div>`;
+  } else {
+    body = `${sub==='skills'?'<div class="small" style="margin-bottom:10px">Ketuk label status untuk ganti: Belum → Belajar → Kuasai. Ketuk penjelasan untuk membaca lengkap.</div>':''}${listBlock(g,sub)}`;
+  }
+  return `<div class="ghero"><svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="210" fill="url(#gSky)"/><circle cx="60" cy="50" r="50" fill="url(#gGlow)"/><circle cx="60" cy="50" r="20" fill="url(#gSun)"/>
+      <g class="drift2"><use href="#cloud" x="270" y="40" width="100" height="54"/></g>
+      <g class="bob"><use href="#isl-${ARTS[g.art]?g.art:'star'}" x="115" y="2" width="190" height="190"/></g>
+      <use href="#cloud" x="-20" y="160" width="130" height="70"/><use href="#cloud" x="290" y="165" width="130" height="70"/></svg>
+    <button class="back" onclick="history.back()">‹ Kembali</button><button class="back editbtn" onclick="goalForm('${g.id}')">Edit</button></div>
+  <h1 style="margin-top:14px">${esc(g.title)}</h1>
+  <div class="meta"><span class="pill">${esc(g.role||'')}</span>${g.target?`<span class="pill gold">Target ${esc(g.target)}</span>`:''}<span class="pill">${g.status}</span></div>
+  <div class="row mt"><div class="bar grow"><i style="width:${p}%"></i></div><b style="color:var(--blue)">${p}%</b></div>
+  <div class="chips mt" style="position:sticky;top:0;z-index:5;background:linear-gradient(#f2f7ff 80%,transparent);padding-top:8px">${TABS_G.map(([k,l])=>`<button class="chip ${sub===k?'on':''}" onclick="go({tab:'goal',id:'${g.id}',sub:'${k}'},false)">${l}${cnt[k]!==undefined?` <span style="opacity:.7">${cnt[k]}</span>`:''}</button>`).join('')}</div>
+  <div class="mt">${body}</div>`;
+}
+
+let skillFilter='Semua';
+function vSkills(){
+  const all = S.goals.filter(g=>g.status!=='Tercapai');
+  const n = s => all.reduce((a,g)=>a+g.skills.filter(x=>x.state===s).length,0);
+  const lv = ['Belum','Belajar','Kuasai'];
+  return `<h1>Peta ilmu</h1><div class="sub">Semua ilmu yang dibutuhkan cita-citamu</div>
+  <div class="stats mt">
+    <div class="card stat">${orb('gRose')}<b>${n(0)}</b><span>Belum</span></div>
+    <div class="card stat">${orb('gGold')}<b>${n(1)}</b><span>Belajar</span></div>
+    <div class="card stat">${orb('gMint')}<b>${n(2)}</b><span>Kuasai</span></div></div>
+  <div class="chips mt">${['Semua',...lv].map(s=>`<button class="chip ${skillFilter===s?'on':''}" onclick="setSkillFilter('${s}')">${s}</button>`).join('')}</div>
+  ${all.map(g=>{ const list=g.skills.filter(s=>skillFilter==='Semua'||lv[s.state]===skillFilter); if(!list.length) return '';
+    return `<h2><svg viewBox="0 0 200 200" width="34" height="34"><use href="#isl-${ARTS[g.art]?g.art:'star'}"/></svg>${esc(g.title)}</h2><div class="card" style="padding:2px 14px">${list.map(s=>itemRow(g,'skills',s,false)).join('')}</div>`; }).join('') || '<div class="empty">Tidak ada ilmu di filter ini.</div>'}`;
+}
+
+let bankQ='', bankCita='Semua', bankJenis='Semua', hideWatched=false;
+function matCard(r){
+  const g = rowGoal(r), w = S.watched[matKey(r)];
+  const j = (r.jenis||'').toLowerCase();
+  const icon = j.includes('video')||j.includes('youtube') ? 'gRose' : j.includes('kursus') ? 'gMint' : j.includes('buku') ? 'gGold' : 'gBall';
+  return `<div class="card mat ${w?'watched':''}">
+    <a class="ico" href="${isUrl(r.link)?esc(r.link):'#'}" target="_blank" rel="noopener" style="position:relative;display:block">${orb(icon)}<svg viewBox="0 0 40 40" style="position:absolute;inset:0"><path d="M17 13.5v13l10-6.5z" fill="#fff" opacity=".95"/></svg></a>
+    <div class="grow"><a href="${isUrl(r.link)?esc(r.link):'#'}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><h3>${esc(r.judul||r.link)}</h3></a>
+      ${r.cat?`<div class="note" onclick="this.classList.toggle('open')">${esc(r.cat)}</div>`:''}
+      <div class="meta">${r.jenis?`<span class="pill">${esc(r.jenis)}</span>`:''}${g?`<span class="pill gold">${esc(r.cita)}</span>`:(r.cita?`<span class="pill">${esc(r.cita)}</span>`:'')}${r.ilmu?`<span class="pill">${esc(r.ilmu)}</span>`:''}</div></div>
+    <button class="check ${w?'on':''}" title="Sudah ditonton" data-watch="${esc(matKey(r))}"></button></div>`;
+}
+document.addEventListener('click', e => { const b=e.target.closest('[data-watch]'); if(!b) return; const k=b.dataset.watch; if(S.watched[k]) delete S.watched[k]; else S.watched[k]=today(); save(); render(); });
+function bankList(){
+  const q=bankQ.toLowerCase();
+  let rows = S.bank.rows.filter(r=>{
+    const g=rowGoal(r);
+    if(R.goal && g?.id!==R.goal) return false;
+    if(R.skill && !(r.ilmu && (r.ilmu.toLowerCase().includes(R.skill.toLowerCase())||R.skill.toLowerCase().includes(r.ilmu.toLowerCase())))) return false;
+    if(bankCita!=='Semua' && (bankCita==='Umum' ? g : g?.id!==bankCita)) return false;
+    if(bankJenis!=='Semua' && r.jenis!==bankJenis) return false;
+    if(hideWatched && S.watched[matKey(r)]) return false;
+    return !q || [r.judul,r.cat,r.ilmu,r.cita,r.jenis].join(' ').toLowerCase().includes(q); });
+  return rows.length ? rows.map(matCard).join('') : `<div class="empty">${S.bank.rows.length?'Tidak ada materi yang cocok.':'Belum ada materi. Tekan Sinkron, atau tambah baris di spreadsheet.'}</div>`;
+}
+function vBank(){
+  const at = S.bank.at ? new Date(S.bank.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : 'belum pernah';
+  const jenis = [...new Set(S.bank.rows.map(r=>r.jenis).filter(Boolean))];
+  const watched = S.bank.rows.filter(r=>S.watched[matKey(r)]).length;
+  const fg = R.goal && goalById(R.goal);
+  return `<h1>Bank materi</h1><div class="sub">Link belajar dari spreadsheet kamu. Tinggal ketuk, tonton, centang.</div>
+  <div class="card mt">
+    <div class="syncbar"><span class="dot ${syncState==='err'?'err':(!navigator.onLine?'off':'')}"></span>
+      <div class="grow small">${syncState==='busy'?'Menyinkron…':syncState==='err'?'Gagal sinkron, menampilkan data terakhir':`Sinkron terakhir: ${at}`}<br><b style="color:var(--ink)">${watched}/${S.bank.rows.length}</b> sudah ditonton</div>
+      <button class="btn ghost sm" onclick="syncBank(true)">Sinkron</button></div>
+    <div class="row mt"><button class="btn sm grow" onclick="openSheetLink()">Buka spreadsheet untuk tambah link</button></div>
+  </div>
+  ${fg?`<div class="card mt row between" style="padding:10px 14px"><div class="small">Filter: <b style="color:var(--ink)">${esc(R.skill||fg.title)}</b></div><button class="btn ghost sm" onclick="go({tab:'bank'})">Hapus filter</button></div>`:''}
+  <input id="bq" class="mt" placeholder="Cari judul, ilmu, catatan…" value="${esc(bankQ)}">
+  <div class="chips mt">${[['Semua','Semua'],...S.goals.map(g=>[g.id,shortName(g)]),['Umum','Umum']].map(([k,l])=>`<button class="chip ${bankCita===k?'on':''}" onclick="setBank('cita','${k}')">${esc(l.length>26?l.slice(0,24)+'…':l)}</button>`).join('')}</div>
+  ${jenis.length>1?`<div class="chips">${['Semua',...jenis].map(j=>`<button class="chip ${bankJenis===j?'on':''}" onclick="setBank('jenis',${esc(JSON.stringify(j))})">${esc(j)}</button>`).join('')}</div>`:''}
+  <label class="row small" style="margin:6px 2px 0;gap:8px"><input type="checkbox" style="width:auto" ${hideWatched?'checked':''} onchange="setBank('hide',this.checked)"> Sembunyikan yang sudah ditonton</label>
+  <div class="stack mt" id="blist">${bankList()}</div>`;
+}
+function bindBankSearch(){ const i=document.getElementById('bq'); i.oninput=()=>{ bankQ=i.value; document.getElementById('blist').innerHTML=bankList(); }; }
+
+function vMore(){
+  const s=S.settings, standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  return `<h1>Lainnya</h1>
+  <h2>Profil</h2>
+  <div class="card">
+    <label class="f" style="margin-top:0">Nama panggilan</label><input id="sName" value="${esc(s.name)}">
+    <label class="f">Target besar (hitung mundur di beranda)</label><input id="sBigL" value="${esc(s.bigLabel)}" placeholder="mis. Umur 27">
+    <label class="f">Tanggalnya</label><input id="sBigD" type="date" value="${esc(s.bigDate)}">
+    <label class="f">Link spreadsheet bank materi</label><input id="sSheet" value="${esc(s.sheet)}" placeholder="https://docs.google.com/spreadsheets/d/…">
+    <div class="small" style="margin-top:6px">Spreadsheet harus dibagikan "Siapa saja yang memiliki link: Pelihat". Kolom: Judul, Link, Jenis, Cita-cita, Ilmu, Catatan.</div>
+    <button class="btn mt" onclick="saveSettings()">Simpan</button>
+  </div>
+  <h2>Cadangan data</h2>
+  <div class="card stack">
+    <div class="small">Progres & catatan tersimpan di HP ini. Ekspor cadangan rutin (mis. seminggu sekali). Materi aman di spreadsheet.</div>
+    <button class="btn ghost" onclick="exportData()">Ekspor cadangan (.json)</button>
+    <button class="btn ghost" onclick="document.getElementById('imp').click()">Impor dari cadangan</button>
+    <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importData(this)">
+    <button class="btn red" onclick="resetData()">Kembalikan ke isi awal</button>
+  </div>
+  <h2>Pasang di beranda HP</h2>
+  <div class="card small" style="color:#33456d">${standalone?'<b style="color:var(--green)">Sudah terpasang sebagai aplikasi.</b>':`
+    <b>Android (Chrome):</b> menu ⋮ → <i>Instal aplikasi</i> / <i>Tambahkan ke layar utama</i>.<br><br>
+    <b>iPhone (Safari):</b> tombol Bagikan → <i>Tambah ke Layar Utama</i>.`}</div>
+  <div class="small mt" style="text-align:center">Lifeboard v2</div>`;
+}
+
+/* ============ AKSI ============ */
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1800); }
+function commit(msg){ save(); render(); if(msg) toast(msg); }
+const findItem = (gid,key,iid) => goalById(gid)[key].find(x=>x.id===iid);
+function cycle(gid,key,iid){ const it=findItem(gid,key,iid), n=LISTS[key].states.length; it.state=(it.state+1)%n; it.doneAt = it.state===n-1 ? today() : ''; commit(it.state===n-1?'Mantap, satu lagi beres':''); }
+function addItem(gid,key){ const inp=document.getElementById('add-'+key); const t=inp.value.trim(); if(!t) return; goalById(gid)[key].push({id:uid(),text:t,note:'',date:'',state:0,doneAt:''}); commit('Ditambahkan'); setTimeout(()=>document.getElementById('add-'+key)?.focus(),60); }
+function addLog(gid){ const t=document.getElementById('newLog').value.trim(); if(!t) return; goalById(gid).logs.push({id:uid(),date:document.getElementById('newLogDate').value||today(),text:t}); commit('Eksekusi dicatat'); }
+function delLog(gid,lid){ if(!confirm('Hapus catatan ini?')) return; const g=goalById(gid); g.logs=g.logs.filter(l=>l.id!==lid); commit(); }
+function setSkillFilter(s){ skillFilter=s; render(); }
+function setBank(k,v){ if(k==='cita') bankCita=v; else if(k==='jenis') bankJenis=v; else hideWatched=v; render(); }
+function openSheetLink(){ const u=S.settings.sheet; if(!isUrl(u)) return toast('Isi link spreadsheet di tab Lainnya'); window.open(u,'_blank','noopener'); }
+
+function openSheet(html){ document.getElementById('panel').innerHTML='<div class="grab"></div>'+html; document.getElementById('sheet').classList.add('open'); }
+function closeSheet(){ document.getElementById('sheet').classList.remove('open'); }
+function field(id,label,val,type='text',opts){
+  if(type==='select') return `<label class="f">${label}</label><select id="${id}">${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`}).join('')}</select>`;
+  if(type==='textarea') return `<label class="f">${label}</label><textarea id="${id}">${esc(val)}</textarea>`;
+  return `<label class="f">${label}</label><input id="${id}" type="${type}" value="${esc(val)}">`;
+}
+const val = id => document.getElementById(id).value.trim();
+const btns = (s,d) => `<div class="row" style="margin-top:18px">${d?`<button class="btn red sm" onclick="${d}">Hapus</button>`:''}<div class="grow"></div><button class="btn ghost sm" onclick="closeSheet()">Batal</button><button class="btn sm" onclick="${s}">Simpan</button></div>`;
+
+function goalForm(id){
+  const g = id ? goalById(id) : {title:'',short:'',role:'',art:'star',keys:'',target:'',why:'',status:'Aktif'};
+  openSheet(`<h3>${id?'Edit cita-cita':'Cita-cita baru'}</h3>
+    ${field('gT','Cita-cita (profesi / peran)','')}
+    ${field('gN','Nama pendek (untuk label)',g.short||'')}
+    ${field('gR','Gelar / peran singkat',g.role)}
+    ${field('gA','Gambar pulau',g.art,'select',Object.entries(ARTS))}
+    ${field('gY','Target tahun (opsional)',g.target)}
+    ${field('gK','Kata kunci untuk kolom "Cita-cita" di spreadsheet (pisah koma)',g.keys)}
+    ${field('gW','Kenapa cita-cita ini penting buat kamu?',g.why,'textarea')}
+    ${id?field('gS','Status',g.status,'select',STATUS):''}
+    ${btns(`saveGoal('${id||''}')`, id?`delGoal('${id}')`:'')}`);
+  document.getElementById('gT').value = g.title;
+}
+function saveGoal(id){
+  const t=val('gT'); if(!t) return toast('Isi nama cita-citanya dulu');
+  const d={title:t,short:val('gN'),role:val('gR'),art:val('gA'),target:val('gY'),keys:val('gK'),why:val('gW')};
+  if(id){ Object.assign(goalById(id),d,{status:val('gS')}); closeSheet(); commit('Tersimpan'); }
+  else { const g={id:uid(),...d,status:'Aktif',outcomes:[],milestones:[],skills:[],actions:[],follows:[],logs:[]}; S.goals.push(g); save(); closeSheet(); go({tab:'goal',id:g.id,sub:'sum'}); toast('Cita-cita dibuat'); }
+}
+function delGoal(id){ if(!confirm('Hapus cita-cita ini beserta semua isinya?')) return; S.goals=S.goals.filter(g=>g.id!==id); save(); closeSheet(); go({tab:'goals'}); toast('Dihapus'); }
+
+function itemForm(gid,key,iid){
+  const it=findItem(gid,key,iid), cfg=LISTS[key];
+  openSheet(`<h3>Edit ${cfg.one}</h3>
+    ${field('iT',cfg.label,it.text)}
+    ${field('iS','Status',String(it.state),'select',cfg.states.map((s,i)=>[String(i),s]))}
+    ${cfg.date?field('iD',cfg.date,it.date,cfg.dateType):''}
+    ${field('iN',cfg.note,it.note,'textarea')}
+    ${btns(`saveItem('${gid}','${key}','${iid}')`,`delItem('${gid}','${key}','${iid}')`)}`);
+}
+function saveItem(gid,key,iid){ const it=findItem(gid,key,iid), n=LISTS[key].states.length; it.text=val('iT')||it.text; it.state=+val('iS'); it.doneAt=it.state===n-1?(it.doneAt||today()):''; if(LISTS[key].date) it.date=val('iD'); it.note=document.getElementById('iN').value.trim(); closeSheet(); commit('Tersimpan'); }
+function delItem(gid,key,iid){ const g=goalById(gid); g[key]=g[key].filter(x=>x.id!==iid); closeSheet(); commit('Dihapus'); }
+
+function saveSettings(){ const old=S.settings.sheet; S.settings={...S.settings,name:val('sName'),bigLabel:val('sBigL'),bigDate:val('sBigD'),sheet:val('sSheet')}; commit('Tersimpan'); if(S.settings.sheet!==old) syncBank(true); }
+function exportData(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); a.download=`lifeboard-cadangan-${today()}.json`; document.body.appendChild(a); a.click(); a.remove(); toast('Cadangan diunduh'); }
+function importData(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.goals) throw 0; if(!confirm('Ganti semua data dengan isi cadangan ini?')) return; S=d; load2(); commit('Cadangan dipulihkan'); }catch(e){ toast('File cadangan tidak valid'); } }; r.readAsText(f); inp.value=''; }
+function load2(){ S.settings ||= {}; S.watched ||= {}; S.bank ||= {rows:[],at:''}; }
+function resetData(){ if(!confirm('Kembalikan semua cita-cita ke isi awal? Progres & catatanmu akan hilang. Ekspor cadangan dulu kalau ragu.')) return; const keep=S.settings; S=seed(); S.settings=keep; commit('Dikembalikan ke isi awal'); syncBank(false); }
+
+Object.assign(window,{go,cycle,addItem,addLog,delLog,itemForm,saveItem,delItem,goalForm,saveGoal,delGoal,closeSheet,syncBank,openSheetLink,setSkillFilter,setBank,saveSettings,exportData,importData,resetData});
+
+/* ============ MULAI ============ */
+load(); history.replaceState(R,''); render();
+if(navigator.onLine) syncBank(false);
+window.addEventListener('online', ()=>syncBank(false));
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+}
+</script>
+</body>
+</html>
